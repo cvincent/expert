@@ -7,8 +7,6 @@ defmodule Engine.Module.Loader do
 
   use Agent
 
-  alias Future.Code
-
   def start_link(_) do
     initialize = fn ->
       Map.new(:code.all_loaded(), fn {name, _} -> {:module, name} end)
@@ -58,5 +56,9 @@ defmodule Engine.Module.Loader do
 
   def ensure_loaded?(module_name) do
     match?({:module, ^module_name}, ensure_loaded(module_name))
+  end
+
+  def forget(module_names) do
+    Agent.update(__MODULE__, &Map.drop(&1, module_names))
   end
 end
